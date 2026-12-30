@@ -1,0 +1,12 @@
+{
+  "name": "portpilot-cn",
+  "productName": "PortPilot",
+  "version": "0.7.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "44.5.1"
+  }
+}

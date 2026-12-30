@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'"
+    />
+    <title>PortPilot · 端口管理</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div id="rail">
+      <strong><i data-i="activity"></i>PortPilot</strong>
+      <div id="links">
+        <nav aria-label="服务筛选"></nav>
+        <div class="line caption">
+          项目分组<span class="push"></span
+          ><button id="quickGroup" title="新建分组">
+            <i data-i="plus"></i>
+          </button>
+        </div>
+        <div id="projects"></div>
+      </div>
+      <div id="themes" class="line" aria-label="外观">
+        <button data-theme="light" title="浅色"><i data-i="sun"></i></button
+        ><button data-theme="auto" title="跟随系统">
+          <i data-i="monitor"></i></button
+        ><button data-theme="dark" title="深色"><i data-i="moon"></i></button>
+      </div>
+    </div>
+    <header>
+      <h1>全部端口</h1>
+      <span class="push"></span
+      ><label class="search"
+        ><i data-i="search"></i
+        ><input
+          type="search"
+          id="query"
+          placeholder="搜索端口、服务、目录或 PID" /></label
+      ><button id="refresh" title="刷新列表"><i data-i="refresh-cw"></i></button
+      ><button class="primary" id="add"><i data-i="plus"></i>添加服务</button>
+    </header>
+    <div id="projectBar" class="line" hidden>
+      <select id="projectFilter" aria-label="项目分组"></select
+      ><span class="push"></span
+      ><button id="newProject"><i data-i="plus"></i>新建分组</button
+      ><button id="organize"><i data-i="settings-2"></i>管理成员</button
+      ><button data-batch="start"><i data-i="play"></i>启动</button
+      ><button data-batch="restart"><i data-i="rotate-cw"></i>重启</button
+      ><button data-batch="stop"><i data-i="square"></i>停止</button>
+    </div>
+    <div id="dockerBar" class="line" hidden>
+      <select id="hostFilter" aria-label="Docker 主机"></select>
+      <span id="hostStatus"></span><span class="push"></span>
+      <button id="manageHosts"><i data-i="settings-2"></i>管理主机</button>
+    </div>
+    <main>
+      <div class="dockerGrid head" hidden>
+        <span>状态</span><span>主机 → 容器端口</span><span>容器 / 镜像</span
+        ><span>主机 / 项目目录</span><span>操作</span>
+      </div>
+      <div class="grid head">
+        <span>状态</span
+        ><button id="sort">端口<i data-i="arrow-up-down"></i></button
+        ><span>服务名称</span><span>项目目录</span
+        ><span class="pidCol">PID</span><span>CPU / 内存</span><span>操作</span>
+      </div>
+      <section>
+        <div class="empty"><i data-i="network"></i>正在扫描本机端口…</div>
+      </section>
+    </main>
+    <div id="logs" hidden>
+      <div class="line logbar">
+        <i data-i="terminal"></i><b>运行日志</b><span id="logPort"></span
+        ><span class="push"></span>
+        <label><input id="errorsOnly" type="checkbox" />仅错误</label>
+        <label><input id="follow" type="checkbox" checked />自动滚动</label>
+        <div class="actions">
+          <button id="copyLogs" title="复制当前日志">
+            <i data-i="copy"></i>
+          </button>
+          <button id="clearLogs" title="清空该端口的日志">
+            <i data-i="trash-2"></i>
+          </button>
+          <button id="closeLogs" title="关闭日志"><i data-i="x"></i></button>
+        </div>
+      </div>
+      <div id="output" tabindex="0" aria-label="日志内容"></div>
+    </div>
+    <footer>
+      <i data-i="monitor"></i><span id="scope">Windows 本机</span>
+      <span class="divider"></span><span id="total"></span
+      ><span class="push"></span><span id="stamp"></span
+      ><label><input type="checkbox" id="auto" checked />自动刷新</label>
+    </footer>
+    <dialog>
+      <form>
+        <div class="line">
+          <h2></h2>
+          <button type="button" id="close" title="关闭">
+            <i data-i="x"></i>
+          </button>
+        </div>
+        <p id="note"></p>
+        <fieldset>
+          <div class="line">
+            <label>服务名称<input id="name" required /></label
+            ><label
+              >监听端口<input
+                id="port"
+                type="number"
+                min="1"
+                max="65535"
+                required
+            /></label>
+            <label
+              >超时（秒）<input
+                type="number"
+                id="timeout"
+                min="5"
+                max="300"
+                required
+            /></label>
+          </div>
+          <label
+            >项目目录
+            <div class="line">
+              <input
+                id="dir"
+                required
+                placeholder="选择项目所在文件夹"
+              /><button type="button" id="browse" title="选择目录">
+                <i data-i="folder-open"></i>
+              </button></div
+          ></label>
+          <label
+            >启动命令<input
+              id="command"
+              required
+              placeholder="例如 npm run dev"
+              autocomplete="off" /></label
+          ><small>命令将在本机执行。仅保存可信命令，配置中请勿填写密码。</small>
+        </fieldset>
+        <details hidden id="history">
+          <summary>最近启动记录</summary>
+          <div></div>
+        </details>
+        <p id="error"></p>
+        <div class="line bottom">
+          <button type="button" id="forget">移除配置</button
+          ><button type="button" id="only">仅停止</button
+          ><span class="push"></span
+          ><button type="button" id="cancel">取消</button
+          ><button class="primary" id="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="renameDialog" aria-labelledby="renameTitle">
+      <form id="renameForm">
+        <h2 id="renameTitle"></h2>
+        <fieldset>
+          <label
+            >服务名称<input
+              id="newName"
+              required
+              maxlength="80"
+              autocomplete="off"
+          /></label>
+        </fieldset>
+        <div id="renameError" role="alert"></div>
+        <div class="line bottom">
+          <span class="push"></span
+          ><button type="button" id="cancelRename">取消</button
+          ><button class="primary" id="saveName">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="hostsDialog">
+      <form id="hostsForm">
+        <div class="line">
+          <h2>Docker 主机</h2>
+          <button type="button" id="hostsClose" title="关闭">
+            <i data-i="x"></i>
+          </button>
+        </div>
+        <div id="hostList"></div>
+        <fieldset>
+          <label
+            >连接方式<select id="hostType">
+              <option value="ssh">SSH · NAS / Linux 服务器</option>
+              <option value="wsl">WSL 发行版</option>
+              <option value="local">Docker Desktop</option>
+            </select></label
+          >
+          <label id="targetLabel"
+            ><span>SSH 主机</span
+            ><input
+              id="hostTarget"
+              required
+              maxlength="255"
+              placeholder="user@host 或 SSH 配置别名"
+          /></label>
+        </fieldset>
+        <div id="hostError" role="alert"></div>
+        <div class="line bottom">
+          <span class="push"></span
+          ><button class="primary"><i data-i="plus"></i>添加主机</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="dockerRename">
+      <form id="dockerNameForm">
+        <h2>容器显示名称</h2>
+        <fieldset>
+          <label>本机别名<input id="dockerAlias" maxlength="80" /></label>
+        </fieldset>
+        <div class="line bottom">
+          <span class="push"></span
+          ><button type="button" id="dockerCancel">取消</button
+          ><button class="primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="membership">
+      <form id="membershipForm">
+        <h2>管理项目</h2>
+        <fieldset>
+          <label
+            >项目名称<input
+              id="groupName"
+              maxlength="36"
+              list="groupOptions"
+              required /></label
+          ><datalist id="groupOptions"></datalist>
+          <div id="members"></div>
+        </fieldset>
+        <div class="line bottom">
+          <button type="button" id="deleteGroup">删除分组</button
+          ><span class="push"></span
+          ><button type="button" id="cancelGroup">取消</button
+          ><button class="primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="rowMenu" popover></div>
+    <dialog id="inspector" aria-labelledby="detailName">
+      <div class="line">
+        <b id="detailName" class="push"></b
+        ><button id="dismiss" title="关闭详情"><i data-i="x"></i></button>
+      </div>
+      <div id="facts"></div>
+      <button id="detailLogs"><i data-i="scroll-text"></i>运行日志</button>
+    </dialog>
+    <aside hidden></aside>
+    <script src="ui.js"></script>
+    <script src="log-view.js"></script>
+    <script src="workspace.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="docker-view.js"></script>
+  </body>
+</html>

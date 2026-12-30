@@ -1,0 +1,10 @@
+/.tools/
+/PortPilot/
+/references/
+/preview*.png
+/source-review.md
+/app/vendor/project_dirs/
+node_modules/
+__pycache__/
+.env
+.env.*
